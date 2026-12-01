@@ -1,0 +1,388 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eclipse Wars</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  color: white;
+  background:
+    radial-gradient(circle at top, #29205b, #090817 65%);
+  min-height: 100vh;
+  padding: 20px;
+}
+
+header {
+  text-align: center;
+  padding: 15px;
+}
+
+h1 {
+  color: #d6b5ff;
+  letter-spacing: 5px;
+  text-shadow: 0 0 20px #a855f7;
+}
+
+.subtitle {
+  color: #aaa0c8;
+}
+
+.arena {
+  max-width: 850px;
+  margin: 20px auto;
+  padding: 25px;
+  background: rgba(20, 17, 44, 0.95);
+  border: 1px solid #7545a9;
+  border-radius: 18px;
+  box-shadow: 0 0 30px #43206b;
+}
+
+.fighters {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  gap: 15px;
+  text-align: center;
+}
+
+.fighter {
+  width: 40%;
+  padding: 18px 10px;
+  border-radius: 15px;
+  background: #201b3e;
+}
+
+.avatar {
+  font-size: 75px;
+  margin: 12px;
+  filter: drop-shadow(0 0 12px #a855f7);
+}
+
+.enemy .avatar {
+  filter: drop-shadow(0 0 12px #ff4444);
+}
+
+.vs {
+  color: #e5b7ff;
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.health {
+  height: 14px;
+  background: #443b58;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 12px 0;
+}
+
+.health-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #22c55e, #86efac);
+  transition: width 0.3s;
+}
+
+.enemy .health-fill {
+  background: linear-gradient(90deg, #dc2626, #fb7185);
+}
+
+.stats {
+  color: #c6b9dc;
+  font-size: 13px;
+}
+
+.actions {
+  margin-top: 25px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+button {
+  padding: 14px;
+  border: 1px solid #9760d6;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #492477, #25204f);
+  color: white;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: #8045b9;
+  transform: translateY(-2px);
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+#restart {
+  width: 100%;
+  margin-top: 15px;
+  background: linear-gradient(135deg, #a855f7, #4338ca);
+}
+
+.log {
+  margin-top: 25px;
+  background: #100e25;
+  border: 1px solid #493568;
+  padding: 18px;
+  border-radius: 12px;
+  min-height: 100px;
+}
+
+.log h3 {
+  color: #d8b4fe;
+  margin-top: 0;
+}
+
+#messages {
+  color: #cfc5e5;
+  line-height: 1.8;
+}
+
+#result {
+  text-align: center;
+  color: #f0c8ff;
+  font-size: 22px;
+  font-weight: bold;
+  margin-top: 20px;
+}
+
+@media(max-width: 550px) {
+  .fighters {
+    gap: 5px;
+  }
+
+  .avatar {
+    font-size: 48px;
+  }
+
+  .fighter {
+    padding: 12px 5px;
+  }
+
+  .actions {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>⚔ ECLIPSE WARS ⚔</h1>
+  <p class="subtitle">THE BATTLE OF THE DARK KINGDOM</p>
+</header>
+
+<main class="arena">
+
+  <div class="fighters">
+
+    <div class="fighter">
+      <h3>YOUR HERO</h3>
+      <div class="avatar">🧙</div>
+      <h3>Shadow Mage</h3>
+      <div class="health">
+        <div class="health-fill" id="playerBar"></div>
+      </div>
+      <div class="stats" id="playerStats">
+        HP: 100 / 100
+      </div>
+    </div>
+
+    <div class="vs">VS</div>
+
+    <div class="fighter enemy">
+      <h3>ENEMY</h3>
+      <div class="avatar">👹</div>
+      <h3>Dark Demon</h3>
+      <div class="health">
+        <div class="health-fill" id="enemyBar"></div>
+      </div>
+      <div class="stats" id="enemyStats">
+        HP: 120 / 120
+      </div>
+    </div>
+
+  </div>
+
+  <h2 style="text-align:center;color:#d8b4fe">
+    ✨ YOUR TURN ✨
+  </h2>
+
+  <div class="actions">
+    <button onclick="attack()">⚔ Attack</button>
+    <button onclick="magic()">🔮 Magic</button>
+    <button onclick="defend()">🛡 Defence</button>
+    <button onclick="special()">🔥 Special Power</button>
+  </div>
+
+  <div id="result"></div>
+
+  <div class="log">
+    <h3>📜 Battle Log</h3>
+    <div id="messages">
+      The battle begins! Choose your first move.
+    </div>
+  </div>
+
+  <button id="restart" onclick="restartBattle()">
+    🔄 RESTART BATTLE
+  </button>
+
+</main>
+
+<script>
+let playerHP = 100;
+let enemyHP = 120;
+let defending = false;
+let specialUsed = false;
+let gameOver = false;
+
+function updateScreen() {
+  document.getElementById("playerBar").style.width =
+    playerHP + "%";
+
+  document.getElementById("enemyBar").style.width =
+    (enemyHP / 120 * 100) + "%";
+
+  document.getElementById("playerStats").textContent =
+    "HP: " + playerHP + " / 100";
+
+  document.getElementById("enemyStats").textContent =
+    "HP: " + enemyHP + " / 120";
+}
+
+function log(message) {
+  const box = document.getElementById("messages");
+  box.innerHTML = message + "<br>" + box.innerHTML;
+}
+
+function checkResult() {
+  if (enemyHP <= 0) {
+    enemyHP = 0;
+    gameOver = true;
+    document.getElementById("result").textContent =
+      "🏆 VICTORY! YOU DEFEATED THE DEMON!";
+  }
+
+  if (playerHP <= 0) {
+    playerHP = 0;
+    gameOver = true;
+    document.getElementById("result").textContent =
+      "💀 DEFEAT! THE DEMON WON!";
+  }
+
+  updateScreen();
+
+  document.querySelectorAll(".actions button").forEach(button => {
+    button.disabled = gameOver;
+  });
+
+  return gameOver;
+}
+
+function enemyTurn() {
+  if (checkResult()) return;
+
+  let damage = Math.floor(Math.random() * 12) + 9;
+
+  if (defending) {
+    damage = Math.floor(damage / 2);
+    log("🛡 Your defence reduced the incoming damage!");
+  }
+
+  playerHP -= damage;
+  defending = false;
+
+  log("👹 Dark Demon attacks! You lose " + damage + " HP.");
+
+  checkResult();
+}
+
+function attack() {
+  if (gameOver) return;
+
+  let damage = Math.floor(Math.random() * 11) + 15;
+  enemyHP -= damage;
+
+  log("⚔ You attacked the demon for " + damage + " damage!");
+
+  if (!checkResult()) enemyTurn();
+}
+
+function magic() {
+  if (gameOver) return;
+
+  let damage = Math.floor(Math.random() * 16) + 20;
+  enemyHP -= damage;
+
+  log("🔮 Magic spell activated! " + damage + " damage!");
+
+  if (!checkResult()) enemyTurn();
+}
+
+function defend() {
+  if (gameOver) return;
+
+  defending = true;
+
+  log("🛡 You prepared your magical shield!");
+
+  enemyTurn();
+}
+
+function special() {
+  if (gameOver || specialUsed) return;
+
+  specialUsed = true;
+
+  let damage = 45;
+  enemyHP -= damage;
+
+  log("🔥 SHADOW BLAST! Special power deals " + damage + " damage!");
+
+  document.querySelectorAll(".actions button")[3].disabled = true;
+
+  if (!checkResult()) enemyTurn();
+}
+
+function restartBattle() {
+  playerHP = 100;
+  enemyHP = 120;
+  defending = false;
+  specialUsed = false;
+  gameOver = false;
+
+  document.getElementById("messages").textContent =
+    "A new battle begins! Choose your first move.";
+
+  document.getElementById("result").textContent = "";
+
+  document.querySelectorAll(".actions button").forEach(button => {
+    button.disabled = false;
+  });
+
+  updateScreen();
+}
+
+updateScreen();
+</script>
+
+</body>
+</html>
