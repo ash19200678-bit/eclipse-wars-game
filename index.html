@@ -4,385 +4,206 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Eclipse Wars</title>
-
+<title>Eclipse Wars - Dark Kingdom</title>
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+body{
+ margin:0;padding:20px;background:radial-gradient(circle,#251044,#080511 75%);
+ color:white;font-family:Georgia,serif;text-align:center
 }
-
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  color: white;
-  background:
-    radial-gradient(circle at top, #29205b, #090817 65%);
-  min-height: 100vh;
-  padding: 20px;
+h1{color:#e9baff;text-shadow:0 0 18px #bd42ff;font-size:38px}
+h2{color:#e5b8ff}
+.banner{
+ width:100%;max-width:1400px;border:2px solid #c45cff;
+ border-radius:14px;box-shadow:0 0 25px #9e36ff
 }
-
-header {
-  text-align: center;
-  padding: 15px;
+.panel{
+ max-width:1400px;margin:22px auto;padding:20px;
+ background:#130b25;border:1px solid #a94cff;border-radius:16px;
+ box-shadow:0 0 20px #6522a5
 }
-
-h1 {
-  color: #d6b5ff;
-  letter-spacing: 5px;
-  text-shadow: 0 0 20px #a855f7;
+.cards{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px
 }
-
-.subtitle {
-  color: #aaa0c8;
+.card{
+ background:linear-gradient(150deg,#321653,#10091d);
+ border:1px solid #a64ee8;border-radius:12px;padding:14px 8px;
+ cursor:pointer;transition:.2s
 }
-
-.arena {
-  max-width: 850px;
-  margin: 20px auto;
-  padding: 25px;
-  background: rgba(20, 17, 44, 0.95);
-  border: 1px solid #7545a9;
-  border-radius: 18px;
-  box-shadow: 0 0 30px #43206b;
+.card:hover{transform:translateY(-4px);box-shadow:0 0 15px #c34dff}
+.card.selected{border:3px solid #e5a1ff;box-shadow:0 0 20px #b43cff}
+.card h3{color:#f0c9ff;margin:8px 0}
+.card p{font-size:13px;margin:5px}
+button{
+ background:linear-gradient(100deg,#7925c9,#c12bfa);
+ color:white;border:1px solid #e5aaff;border-radius:12px;
+ padding:13px 22px;margin:7px;font-size:16px;font-weight:bold;
+ cursor:pointer;box-shadow:0 0 12px #8f28d6
 }
-
-.fighters {
-  display: flex;
-  justify-content: space-around;
-  align-items: center;
-  gap: 15px;
-  text-align: center;
+button:hover{filter:brightness(1.2)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.battle{
+ display:grid;grid-template-columns:1fr 1fr;gap:20px
 }
-
-.fighter {
-  width: 40%;
-  padding: 18px 10px;
-  border-radius: 15px;
-  background: #201b3e;
+.fighter{
+ background:#211034;padding:18px;border:1px solid #9d4bd5;border-radius:14px
 }
-
-.avatar {
-  font-size: 75px;
-  margin: 12px;
-  filter: drop-shadow(0 0 12px #a855f7);
+.health{height:18px;background:#46182d;border-radius:20px;overflow:hidden}
+.health div{height:100%;background:#56e54c;width:100%;transition:.3s}
+.enemyhealth div{background:#fa355c}
+.actions{display:flex;flex-wrap:wrap;justify-content:center}
+#log{
+ min-height:80px;background:#0b0713;border:1px solid #66328b;
+ padding:15px;border-radius:10px;text-align:left;line-height:1.8
 }
-
-.enemy .avatar {
-  filter: drop-shadow(0 0 12px #ff4444);
-}
-
-.vs {
-  color: #e5b7ff;
-  font-size: 28px;
-  font-weight: bold;
-}
-
-.health {
-  height: 14px;
-  background: #443b58;
-  border-radius: 20px;
-  overflow: hidden;
-  margin: 12px 0;
-}
-
-.health-fill {
-  height: 100%;
-  width: 100%;
-  background: linear-gradient(90deg, #22c55e, #86efac);
-  transition: width 0.3s;
-}
-
-.enemy .health-fill {
-  background: linear-gradient(90deg, #dc2626, #fb7185);
-}
-
-.stats {
-  color: #c6b9dc;
-  font-size: 13px;
-}
-
-.actions {
-  margin-top: 25px;
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-}
-
-button {
-  padding: 14px;
-  border: 1px solid #9760d6;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #492477, #25204f);
-  color: white;
-  font-size: 15px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-button:hover:not(:disabled) {
-  background: #8045b9;
-  transform: translateY(-2px);
-}
-
-button:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-#restart {
-  width: 100%;
-  margin-top: 15px;
-  background: linear-gradient(135deg, #a855f7, #4338ca);
-}
-
-.log {
-  margin-top: 25px;
-  background: #100e25;
-  border: 1px solid #493568;
-  padding: 18px;
-  border-radius: 12px;
-  min-height: 100px;
-}
-
-.log h3 {
-  color: #d8b4fe;
-  margin-top: 0;
-}
-
-#messages {
-  color: #cfc5e5;
-  line-height: 1.8;
-}
-
-#result {
-  text-align: center;
-  color: #f0c8ff;
-  font-size: 22px;
-  font-weight: bold;
-  margin-top: 20px;
-}
-
-@media(max-width: 550px) {
-  .fighters {
-    gap: 5px;
-  }
-
-  .avatar {
-    font-size: 48px;
-  }
-
-  .fighter {
-    padding: 12px 5px;
-  }
-
-  .actions {
-    grid-template-columns: 1fr 1fr;
-  }
+#status{color:#ffd66d;font-size:18px}
+@media(max-width:650px){
+ body{padding:8px}
+ h1{font-size:27px}
+ .battle{grid-template-columns:1fr}
 }
 </style>
 </head>
-
 <body>
 
-<header>
-  <h1>⚔ ECLIPSE WARS ⚔</h1>
-  <p class="subtitle">THE BATTLE OF THE DARK KINGDOM</p>
-</header>
+<h1>⚔ ECLIPSE WARS ⚔</h1>
+<h2>THE BATTLE OF THE DARK KINGDOM</h2>
 
-<main class="arena">
+<img class="banner" src="eclipse-banner.webp" alt="Eclipse Wars Dark Kingdom game artwork">
 
-  <div class="fighters">
+<section class="panel">
+<h2>✨ CHOOSE YOUR WARRIORS ✨</h2>
+<p>Select up to THREE warriors for your battle team.</p>
+<p id="selectedCount">Selected: 0 / 3</p>
+<div class="cards" id="warriorCards"></div>
+<button onclick="startBattle()">⚔ START BATTLE ⚔</button>
+</section>
 
-    <div class="fighter">
-      <h3>YOUR HERO</h3>
-      <div class="avatar">🧙</div>
-      <h3>Shadow Mage</h3>
-      <div class="health">
-        <div class="health-fill" id="playerBar"></div>
-      </div>
-      <div class="stats" id="playerStats">
-        HP: 100 / 100
-      </div>
-    </div>
-
-    <div class="vs">VS</div>
-
-    <div class="fighter enemy">
-      <h3>ENEMY</h3>
-      <div class="avatar">👹</div>
-      <h3>Dark Demon</h3>
-      <div class="health">
-        <div class="health-fill" id="enemyBar"></div>
-      </div>
-      <div class="stats" id="enemyStats">
-        HP: 120 / 120
-      </div>
-    </div>
-
-  </div>
-
-  <h2 style="text-align:center;color:#d8b4fe">
-    ✨ YOUR TURN ✨
-  </h2>
-
-  <div class="actions">
-    <button onclick="attack()">⚔ Attack</button>
-    <button onclick="magic()">🔮 Magic</button>
-    <button onclick="defend()">🛡 Defence</button>
-    <button onclick="special()">🔥 Special Power</button>
-  </div>
-
-  <div id="result"></div>
-
-  <div class="log">
-    <h3>📜 Battle Log</h3>
-    <div id="messages">
-      The battle begins! Choose your first move.
-    </div>
-  </div>
-
-  <button id="restart" onclick="restartBattle()">
-    🔄 RESTART BATTLE
-  </button>
-
-</main>
+<section class="panel" id="battlePanel">
+<h2>🌙 THE BATTLE ARENA 🌙</h2>
+<div class="battle">
+ <div class="fighter">
+  <h2 id="heroName">Your Hero</h2>
+  <h3 id="heroHP">HP: 0 / 0</h3>
+  <div class="health"><div id="heroBar"></div></div>
+ </div>
+ <div class="fighter">
+  <h2>👹 Dark Demon</h2>
+  <h3 id="enemyHP">HP: 250 / 250</h3>
+  <div class="health enemyhealth"><div id="enemyBar"></div></div>
+ </div>
+</div>
+<h1>VS</h1>
+<p id="status">Choose your warriors and start the battle!</p>
+<div class="actions">
+ <button onclick="playerMove('attack')" id="attackBtn" disabled>⚔ Attack</button>
+ <button onclick="playerMove('magic')" id="magicBtn" disabled>🔮 Magic</button>
+ <button onclick="playerMove('defence')" id="defenceBtn" disabled>🛡 Defence</button>
+ <button onclick="playerMove('special')" id="specialBtn" disabled>🔥 Special Power</button>
+</div>
+<h3>📜 BATTLE LOG</h3>
+<div id="log">Your team is waiting to enter the Dark Kingdom...</div>
+<button onclick="startBattle()">🔄 NEW BATTLE</button>
+</section>
 
 <script>
-let playerHP = 100;
-let enemyHP = 120;
-let defending = false;
-let specialUsed = false;
-let gameOver = false;
+const warriors=[
+{name:"Luna Star",role:"Moon Mage",hp:110,atk:20,mag:35,sp:42},
+{name:"Shadow Knight",role:"Dark Warrior",hp:130,atk:28,mag:18,sp:40},
+{name:"Flame Princess",role:"Fire Queen",hp:120,atk:26,mag:24,sp:44},
+{name:"Ice Queen",role:"Frost Mage",hp:115,atk:22,mag:30,sp:43},
+{name:"Storm Archer",role:"Lightning Archer",hp:100,atk:22,mag:30,sp:46},
+{name:"Demon Slayer",role:"Holy Warrior",hp:140,atk:27,mag:20,sp:47},
+{name:"Forest Guardian",role:"Nature Spirit",hp:125,atk:24,mag:26,sp:41},
+{name:"Blood Witch",role:"Dark Sorceress",hp:105,atk:25,mag:32,sp:45},
+{name:"Crystal Blade",role:"Crystal Knight",hp:120,atk:27,mag:23,sp:42},
+{name:"Phantom Rogue",role:"Shadow Assassin",hp:95,atk:32,mag:20,sp:48}
+];
 
-function updateScreen() {
-  document.getElementById("playerBar").style.width =
-    playerHP + "%";
+let selected=[];
+let hero=null,enemy=250,heroHP=0,defending=false,playing=false;
+const $=id=>document.getElementById(id);
 
-  document.getElementById("enemyBar").style.width =
-    (enemyHP / 120 * 100) + "%";
-
-  document.getElementById("playerStats").textContent =
-    "HP: " + playerHP + " / 100";
-
-  document.getElementById("enemyStats").textContent =
-    "HP: " + enemyHP + " / 120";
+function renderWarriors(){
+ $("warriorCards").innerHTML="";
+ warriors.forEach((w,i)=>{
+  const card=document.createElement("div");
+  card.className="card"+(selected.includes(i)?" selected":"");
+  card.innerHTML=`<h3>${w.name}</h3><p>${w.role}</p>
+  <p>❤️ HP: ${w.hp}</p><p>⚔ ATK: ${w.atk}</p>
+  <p>🔮 MAG: ${w.mag}</p><p>🔥 SP: ${w.sp}</p>
+  <p>${selected.includes(i)?"✓ SELECTED":"SELECT"}</p>`;
+  card.onclick=()=>toggleWarrior(i);
+  $("warriorCards").appendChild(card);
+ });
+ $("selectedCount").textContent=`Selected: ${selected.length} / 3`;
 }
-
-function log(message) {
-  const box = document.getElementById("messages");
-  box.innerHTML = message + "<br>" + box.innerHTML;
+function toggleWarrior(i){
+ if(selected.includes(i))selected=selected.filter(x=>x!==i);
+ else if(selected.length<3)selected.push(i);
+ else {$("status").textContent="You can select only three warriors!";return;}
+ renderWarriors();
 }
-
-function checkResult() {
-  if (enemyHP <= 0) {
-    enemyHP = 0;
-    gameOver = true;
-    document.getElementById("result").textContent =
-      "🏆 VICTORY! YOU DEFEATED THE DEMON!";
-  }
-
-  if (playerHP <= 0) {
-    playerHP = 0;
-    gameOver = true;
-    document.getElementById("result").textContent =
-      "💀 DEFEAT! THE DEMON WON!";
-  }
-
-  updateScreen();
-
-  document.querySelectorAll(".actions button").forEach(button => {
-    button.disabled = gameOver;
-  });
-
-  return gameOver;
+function startBattle(){
+ if(selected.length===0){
+  $("status").textContent="Select at least one warrior first!";
+  return;
+ }
+ hero=warriors[selected[0]];
+ heroHP=hero.hp;enemy=250;defending=false;playing=true;
+ $("heroName").textContent=hero.name;
+ $("log").innerHTML=`Your team enters the Dark Kingdom!<br>${hero.name} steps forward!`;
+ ["attackBtn","magicBtn","defenceBtn","specialBtn"].forEach(id=>$(id).disabled=false);
+ update();
+ $("status").textContent="Your turn! Choose your move.";
 }
-
-function enemyTurn() {
-  if (checkResult()) return;
-
-  let damage = Math.floor(Math.random() * 12) + 9;
-
-  if (defending) {
-    damage = Math.floor(damage / 2);
-    log("🛡 Your defence reduced the incoming damage!");
-  }
-
-  playerHP -= damage;
-  defending = false;
-
-  log("👹 Dark Demon attacks! You lose " + damage + " HP.");
-
-  checkResult();
+function update(){
+ $("heroHP").textContent=`HP: ${heroHP} / ${hero.hp}`;
+ $("enemyHP").textContent=`HP: ${enemy} / 250`;
+ $("heroBar").style.width=(heroHP/hero.hp*100)+"%";
+ $("enemyBar").style.width=(enemy/250*100)+"%";
 }
-
-function attack() {
-  if (gameOver) return;
-
-  let damage = Math.floor(Math.random() * 11) + 15;
-  enemyHP -= damage;
-
-  log("⚔ You attacked the demon for " + damage + " damage!");
-
-  if (!checkResult()) enemyTurn();
+function log(message){
+ $("log").innerHTML=message+"<br>"+$("log").innerHTML;
 }
-
-function magic() {
-  if (gameOver) return;
-
-  let damage = Math.floor(Math.random() * 16) + 20;
-  enemyHP -= damage;
-
-  log("🔮 Magic spell activated! " + damage + " damage!");
-
-  if (!checkResult()) enemyTurn();
+function playerMove(move){
+ if(!playing)return;
+ let damage=0;
+ if(move==="attack")damage=hero.atk;
+ if(move==="magic")damage=hero.mag;
+ if(move==="special")damage=hero.sp;
+ if(move==="defence"){
+  defending=true;
+  log(`${hero.name} uses Defence! Damage is reduced this turn.`);
+ }else{
+  enemy=Math.max(0,enemy-damage);
+  log(`${hero.name} uses ${move}! Dark Demon loses ${damage} HP.`);
+ }
+ update();
+ if(enemy<=0){finish(true);return;}
+ setTimeout(enemyTurn,650);
+ ["attackBtn","magicBtn","defenceBtn","specialBtn"].forEach(id=>$(id).disabled=true);
+ $("status").textContent="Dark Demon is taking its turn...";
 }
-
-function defend() {
-  if (gameOver) return;
-
-  defending = true;
-
-  log("🛡 You prepared your magical shield!");
-
-  enemyTurn();
+function enemyTurn(){
+ if(!playing)return;
+ let damage=18;
+ if(defending){damage=6;defending=false;}
+ heroHP=Math.max(0,heroHP-damage);
+ log(`Dark Demon attacks! ${hero.name} loses ${damage} HP.`);
+ update();
+ if(heroHP<=0){finish(false);return;}
+ $("status").textContent="Your turn! Choose your next move.";
+ ["attackBtn","magicBtn","defenceBtn","specialBtn"].forEach(id=>$(id).disabled=false);
 }
-
-function special() {
-  if (gameOver || specialUsed) return;
-
-  specialUsed = true;
-
-  let damage = 45;
-  enemyHP -= damage;
-
-  log("🔥 SHADOW BLAST! Special power deals " + damage + " damage!");
-
-  document.querySelectorAll(".actions button")[3].disabled = true;
-
-  if (!checkResult()) enemyTurn();
+function finish(won){
+ playing=false;
+ ["attackBtn","magicBtn","defenceBtn","specialBtn"].forEach(id=>$(id).disabled=true);
+ $("status").textContent=won?"🏆 VICTORY! THE DARK DEMON IS DEFEATED!":"The Dark Demon wins this round. Try a new battle!";
+ log(won?"Victory! The Dark Kingdom is saved!":"Battle ended. Choose your warriors and try again!");
 }
-
-function restartBattle() {
-  playerHP = 100;
-  enemyHP = 120;
-  defending = false;
-  specialUsed = false;
-  gameOver = false;
-
-  document.getElementById("messages").textContent =
-    "A new battle begins! Choose your first move.";
-
-  document.getElementById("result").textContent = "";
-
-  document.querySelectorAll(".actions button").forEach(button => {
-    button.disabled = false;
-  });
-
-  updateScreen();
-}
-
-updateScreen();
+renderWarriors();
+update();
 </script>
-
 </body>
 </html>
